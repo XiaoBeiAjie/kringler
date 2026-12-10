@@ -1,21 +1,18 @@
 package kringler
 
-import (
-	"time"
+import "math/rand/v2"
 
-	"golang.org/x/exp/rand"
-)
-
-// ShuffleKringlers shuffles the kringlers list, and returns a copy of the now-shuffled list.
+// ShuffleKringlers shuffles the kringlers list in place using an unbiased
+// Fisher–Yates shuffle (via math/rand/v2's rand.Shuffle), and returns a copy of
+// the now-shuffled list.
 //
-// https://stackoverflow.com/a/12267471
+// The top-level math/rand/v2 generator is automatically seeded, so no manual
+// seeding is required.
 func (k *Kringler) ShuffleKringlers() []string {
-	r := rand.New(rand.NewSource(uint64(time.Now().UnixNano())))
-	returnSlice := make([]string, len(k.Kringlers))
-	for i := range k.Kringlers {
-		ri := r.Intn(len(k.Kringlers))
-		k.Kringlers[i], k.Kringlers[ri] = k.Kringlers[ri], k.Kringlers[i]
-	}
-	copy(returnSlice, k.Kringlers)
-	return returnSlice
+	rand.Shuffle(len(k.Kringlers), func(i, j int) {
+		k.Kringlers[i], k.Kringlers[j] = k.Kringlers[j], k.Kringlers[i]
+	})
+	out := make([]string, len(k.Kringlers))
+	copy(out, k.Kringlers)
+	return out
 }
